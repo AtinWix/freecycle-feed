@@ -849,6 +849,20 @@
     .header-actions { flex-wrap: wrap; justify-content: flex-end; }
     #restoreBtn { padding: 8px 12px; }
 
+    /* phone v4: photo (left) opens the post; the whole text area (right) hides it */
+    .post-card { display: flex !important; flex-direction: row !important; padding: 0 !important; gap: 0 !important; overflow: hidden; min-height: 150px; }
+    .card-photo { position: relative; flex: 0 0 46%; display: block; background: var(--bg-subtle); }
+    .card-photo .post-thumb, .card-photo .post-thumb-missing { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; min-height: 0 !important; max-height: none !important; object-fit: cover; border: 0 !important; border-radius: 0 !important; aspect-ratio: auto !important; }
+    .card-photo .post-thumb-missing { display: flex; align-items: center; justify-content: center; }
+    .card-text-hide { position: relative; flex: 1 1 54%; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px; text-align: left; padding: 12px 56px 12px 12px; border: 0; border-left: 1px solid var(--border-color); background: transparent; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .card-text-hide:active { background: var(--accent-red-bg); }
+    .card-text-hide .post-title { display: block; font-size: 1rem; font-weight: 700; line-height: 1.25; }
+    .card-text-hide .post-snippet { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.84rem; color: var(--text-secondary); }
+    .card-meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .hide-x { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 28px; line-height: 1; color: var(--text-muted); padding-bottom: 3px; }
+    .card-text-hide:active .hide-x { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
+    .card-actions, .dismiss-btn { display: none !important; }
+
   </style>
 </head>
 <body>
@@ -1383,29 +1397,17 @@ function fillMissingImages(posts) {
 
         return `
           <article class="post-card" data-id="${escapeHtml(post.id)}">
-            <div class="card-content-row">
-              <div class="card-text-col">
-                <div class="card-meta-top">
-                  <div class="badge-area-group">
-                    <span class="type-badge OFFER">${escapeHtml(post.type || "OFFER")}</span>
-                    <span class="area-tag" title="${escapeHtml(post.area || "London")}">${escapeHtml(post.area || "London")}</span>
-                  </div>
-                  <span class="meta-right"><span class="time-ago">${escapeHtml(formatTimeAgo(post.timestamp))}</span><button type="button" class="dismiss-btn" data-action="dismiss" data-id="${escapeHtml(post.id)}" title="Not interested - hide this post" aria-label="Hide this post">&times;</button></span>
-                </div>
-                <h2 class="post-title">${escapeHtml(post.title)}</h2>
-                ${post.snippet ? `<p class="post-snippet">${escapeHtml(post.snippet)}</p>` : ""}
-              </div>
-              ${imgHtml}
-            </div>
-            <div class="card-actions">
-              <button type="button" class="star-btn ${isStarred ? "starred" : ""}" data-action="star" data-id="${escapeHtml(post.id)}" aria-pressed="${isStarred}">
-                <span>${isStarred ? "★ Saved" : "☆ Save"}</span>
-              </button>
-              <a class="open-link-btn" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">
-                <span>View Post</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </div>
+            <a class="card-photo" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open post: ${escapeHtml(post.title)}">${imgHtml}</a>
+            <button type="button" class="card-text-hide" data-action="dismiss" data-id="${escapeHtml(post.id)}" aria-label="Hide this post: ${escapeHtml(post.title)}">
+              <span class="hide-x" aria-hidden="true">&times;</span>
+              <span class="card-meta-line">
+                <span class="type-badge OFFER">${escapeHtml(post.type || "OFFER")}</span>
+                <span class="area-tag">${escapeHtml(post.area || "London")}</span>
+                <span class="time-ago">${escapeHtml(formatTimeAgo(post.timestamp))}</span>
+              </span>
+              <span class="post-title">${escapeHtml(post.title)}</span>
+              ${post.snippet ? `<span class="post-snippet">${escapeHtml(post.snippet)}</span>` : ""}
+            </button>
           </article>
         `;
       }).join("");
@@ -1453,6 +1455,7 @@ function fillMissingImages(posts) {
         }));
 
         state.status = "LIVE";
+        try { localStorage.setItem("freecycle_widget_cache", JSON.stringify({ t: Date.now(), posts: state.posts })); } catch (e) {}
         state.lastUpdated = new Date();
         updateStatusBadge();
         renderFeed();
@@ -1592,6 +1595,16 @@ function fillMissingImages(posts) {
     applyTheme(state.theme);
     updateStatusBadge();
     scheduleAutoRefresh();
+    try {
+      const rawCache = localStorage.getItem("freecycle_widget_cache");
+      if (rawCache && state.scriptUrl) {
+        const cached = JSON.parse(rawCache);
+        if (Array.isArray(cached.posts) && cached.posts.length) {
+          state.posts = cached.posts; state.status = "LIVE"; state.lastUpdated = new Date(cached.t || Date.now());
+          updateStatusBadge(); renderFeed();
+        }
+      }
+    } catch (e) {}
     fetchFeed({ showSpinner: false });
   </script>
 </body>
