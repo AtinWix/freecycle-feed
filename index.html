@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Freecycle" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Freecycle Feed</title>
+  <style>
+    :root {
+      --bg-app: #f4f6f8;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f9fafb;
+      --bg-subtle: #eef1f5;
+      --bg-code: #1e242b;
+      --text-code: #e6edf3;
+
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+
+      --border-color: #e5e7eb;
+      --border-focus: #16a34a;
+
+      --accent-green: #16a34a;
+      --accent-green-bg: #dcfce7;
+      --accent-green-text: #15803d;
+
+      --accent-blue: #2563eb;
+      --accent-blue-bg: #dbeafe;
+      --accent-blue-text: #1d4ed8;
+
+      --accent-amber: #d97706;
+      --accent-amber-bg: #fef3c7;
+      --accent-amber-text: #b45309;
+
+      --accent-red: #dc2626;
+      --accent-red-bg: #fee2e2;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.16);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 9999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0d1117;
+      --bg-surface: #161b22;
+      --bg-surface-hover: #1c222b;
+      --bg-subtle: #21262d;
+      --bg-code: #090c10;
+      --text-code: #e6edf3;
+
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6e7681;
+
+      --border-color: #30363d;
+      --border-focus: #22c55e;
+
+      --accent-green: #22c55e;
+      --accent-green-bg: rgba(34, 197, 94, 0.16);
+      --accent-green-text: #4ade80;
+
+      --accent-blue: #3b82f6;
+      --accent-blue-bg: rgba(59, 130, 246, 0.16);
+      --accent-blue-text: #60a5fa;
+
+      --accent-amber: #f59e0b;
+      --accent-amber-bg: rgba(245, 158, 11, 0.16);
+      --accent-amber-text: #fbbf24;
+
+      --accent-red: #f87171;
+      --accent-red-bg: rgba(239, 68, 68, 0.16);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    .header-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background: var(--accent-green-bg);
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber-text);
+    }
+
+    .status-pill.live {
+      background: var(--accent-green-bg);
+      color: var(--accent-green-text);
+    }
+
+    .status-pill.error {
+      background: var(--accent-red-bg);
+      color: var(--accent-red);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.live .status-dot {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .last-updated {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn.spinning svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .controls-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 32px 8px 34px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-focus);
+      background: var(--bg-surface);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+      border-radius: 50%;
+    }
+
+    .clear-search.visible {
+      display: flex;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .pill-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+
+    .pill-btn.active[data-filter="OFFER"] {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .pill-btn.active[data-filter="STARRED"] {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #ffffff;
+    }
+
+    .count-badge {
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    .feed-summary {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 24px;
+    }
+
+    .post-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .post-card:hover {
+      border-color: var(--text-muted);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-content-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .post-thumb {
+      width: 192px;
+      height: 192px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    .post-thumb-missing {
+      width: 192px;
+      height: 192px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .meta-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .dismiss-btn { appearance: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 2px 0; }
+    .dismiss-btn:hover { background: var(--accent-red-bg); color: var(--accent-red); border-color: var(--accent-red); }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-area-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .type-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .type-badge.OFFER {
+      background: var(--accent-green-bg);
+      color: var(--accent-green-text);
+    }
+
+    .area-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .time-ago {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .post-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .post-snippet {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .star-btn {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .star-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .star-btn.starred {
+      background: var(--accent-amber-bg);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber-text);
+    }
+
+    .open-link-btn {
+      text-decoration: none;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .open-link-btn:hover {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state h3 {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      font-size: 0.82rem;
+      max-width: 340px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-help {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: var(--border-focus);
+      background: var(--bg-surface);
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      background: var(--accent-green);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.92;
+    }
+
+    .danger-btn {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--accent-red);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .danger-btn:hover {
+      background: var(--accent-red-bg);
+    }
+
+    .setup-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setup-box h3 {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .steps-list {
+      padding-left: 18px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .code-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .code-block {
+      background: var(--bg-code);
+      color: var(--text-code);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      max-height: 200px;
+      white-space: pre;
+      border: 1px solid var(--border-color);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .card-content-row {
+        flex-direction: column-reverse;
+      }
+      .post-thumb {
+        width: 100%;
+        height: 180px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .app-shell {
+        padding: 8px;
+      }
+      .header-card {
+        padding: 12px;
+      }
+      .btn-label-hide {
+        display: none;
+      }
+    }
+    @media (pointer: coarse) {
+    .meta-right { gap: 14px; }
+    .dismiss-btn { width: 56px; height: 56px; font-size: 34px; padding: 0 0 5px 0; border-width: 2px; }
+    .open-link-btn { padding: 15px 26px; font-size: 1.1rem; min-height: 56px; border-radius: 12px; }
+    .star-btn { padding: 12px 20px; font-size: 1.05rem; min-height: 56px; border-radius: 12px; }
+    .card-actions { padding-top: 12px; gap: 12px; }
+    }
+    .setup-box { display: none !important; }
+    .app-shell { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-card">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+              <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/>
+              <path d="m14 16-3 3 3 3"/>
+              <path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
+              <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
+              <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+            </svg>
+          </div>
+          <div class="brand-titles">
+            <div class="brand-title-row">
+              <h1>Freecycle Local Feed</h1>
+              <span id="statusBadge" class="status-pill">
+                <span class="status-dot"></span>
+                <span id="statusText">Demo Mode</span>
+              </span>
+            </div>
+            <div id="lastUpdated" class="last-updated">Updated just now</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="refreshBtn" class="icon-btn" title="Refresh feed" aria-label="Refresh feed">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+            <span class="btn-label-hide">Refresh</span>
+          </button>
+
+          <button id="themeBtn" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+            <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+
+          <button id="settingsBtn" class="icon-btn" title="Settings & Live Feed Setup" aria-label="Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span class="btn-label-hide">Setup</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-wrap">
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="text"
+            placeholder="Search items or areas (e.g., sofa, tiles, Highbury)..."
+            autocomplete="off"
+          />
+          <button id="clearSearchBtn" class="clear-search" title="Clear search" aria-label="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-pills" role="tablist" aria-label="Filter posts">
+            <button class="pill-btn active" data-filter="ALL">All Offers <span id="countAll" class="count-badge">0</span></button>
+            <button class="pill-btn" data-filter="STARRED">★ Saved <span id="countStarred" class="count-badge">0</span></button>
+            <button id="restoreBtn" class="pill-btn" style="display:none" title="Show posts you hid">↺ Restore hidden <span id="hiddenCount" class="count-badge">0</span></button>
+          </div>
+          <span id="feedSummary" class="feed-summary">Showing 0 posts</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="feedContainer" class="feed-list" aria-live="polite"></main>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modalTitle">Widget Settings & Live Feed Setup</h2>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="scriptUrlInput">Google Apps Script JSON Web App URL</label>
+          <input
+            id="scriptUrlInput"
+            class="text-input"
+            type="url"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+          />
+          <span class="form-help">Leave blank to run with built-in Demo Data.</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="intervalSelect">Auto-Refresh Interval</label>
+          <select id="intervalSelect" class="select-input">
+            <option value="5" selected>Every 5 minutes</option>
+            <option value="15">Every 15 minutes</option>
+            <option value="30">Every 30 minutes</option>
+            <option value="0">Manual refresh only</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button id="saveSettingsBtn" class="primary-btn">Save & Connect</button>
+          <button id="revertDemoBtn" class="danger-btn">Clear URL & Use Demo Mode</button>
+        </div>
+
+        <div class="setup-box">
+          <h3>Connect Your Real Town Freecycle Feed (Zero-Quota)</h3>
+          <ol class="steps-list">
+            <li>In Gmail, set a filter for Freecycle emails to move to Trash.</li>
+            <li>Open <a href="https://script.google.com" target="_blank" rel="noopener noreferrer" style="color: var(--accent-blue); font-weight: 600;">script.google.com</a> and paste your <code>Code.gs</code> script.</li>
+            <li>Click <strong>Deploy → Manage deployments</strong>, edit your deployment, pick <strong>New version</strong>, and click <strong>Deploy</strong>.</li>
+            <li>Paste the <code>/exec</code> Web App URL above and click <strong>Save & Connect</strong>.</li>
+          </ol>
+
+          <div class="code-header">
+            <span class="code-title">Code.gs (Google Apps Script)</span>
+            <button id="copyScriptBtn" class="icon-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+              </svg>
+              <span>Copy Google Apps Script Code</span>
+            </button>
+          </div>
+          <pre id="appsScriptCode" class="code-block"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    const APPS_SCRIPT_TEMPLATE = `function doGet() {
+  const threads = GmailApp.search('in:trash (from:freecycle.org OR "The Freecycle Network")', 0, 35);
+  const posts = [];
+
+  threads.forEach(thread => {
+    const msg = thread.getMessages().pop();
+    const subject = msg.getSubject() || '';
+    const body = msg.getPlainBody() || '';
+    const htmlBody = msg.getBody() || '';
+    const date = msg.getDate().toISOString();
+
+    if (/freecycle message about|freecycle-nachricht/i.test(subject)) return;
+    if (/\\bWANTED\\b/i.test(subject)) return;
+    if (!/\\bOFFER\\b/i.test(subject)) return;
+
+    const areaMatch = subject.match(/\\(([^)]+)\\)\\s*$/);
+    const area = areaMatch ? areaMatch[1].trim() : 'London';
+
+    let title = subject
+      .replace(/^\\[[^\\]]+\\]\\s*/g, '')
+      .replace(/\\bOFFER\\b\\s*[:-]?\\s*/i, '')
+      .replace(/\\(([^)]+)\\)\\s*$/, '')
+      .trim() || subject;
+
+    const postUrlMatch =
+      body.match(/https?:\\/\\/(?:www\\.|groups\\.)freecycle\\.org\\/(?:[^\\s"'<>]*\\/)?posts\\/\\d+/i) ||
+      htmlBody.match(/https?:\\/\\/(?:www\\.|groups\\.)freecycle\\.org\\/(?:[^\\s"'<>]*\\/)?posts\\/\\d+/i);
+    const url = postUrlMatch ? postUrlMatch[0] : 'https://www.freecycle.org/';
+
+    let cleanBody = body
+      .replace(/[\\s\\S]*?-{10,}/, '')
+      .replace(/-{10,}[\\s\\S]*/, '')
+      .replace(/https?:\\/\\/\\S+/g, '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/\\r?\\n+/g, ' ')
+      .replace(/\\s+/g, ' ')
+      .trim();
+
+    posts.push({
+      id: msg.getId(),
+      type: 'OFFER',
+      title: title,
+      area: area,
+      timestamp: date,
+      snippet: cleanBody.slice(0, 140),
+      url: url,
+      image: pickEmailImage(htmlBody, body, url)
+    });
+  });
+
+  posts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  const top = posts.slice(0, 25);
+
+  // Posts with no image in the email: fetch their pages in parallel (cached 6h)
+  fillMissingImages(top);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ posts: top }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function normalizeUrl(u, base) {
+  u = String(u || '').trim()
+    .replace(/&amp;/g, '&')
+    .replace(/&#x2F;/gi, '/')
+    .replace(/&#61;/g, '=')
+    .replace(/[)\\].,;]+$/, '');
+  if (!u || /^(data|cid):/i.test(u)) return '';
+  if (u.startsWith('//')) {
+    u = 'https:' + u;
+  } else if (u.startsWith('/') && base) {
+    const m = base.match(/^https?:\\/\\/[^\\/]+/i);
+    u = m ? m[0] + u : '';
+  }
+  if (u.startsWith('http://')) u = 'https://' + u.slice(7);
+  return /^https:\\/\\//i.test(u) ? u : '';
+}
+
+function pickEmailImage(html, plain, postUrl) {
+  // 1. Freecycle post photos win (never user avatars)
+  const fc = ((html || '') + ' ' + (plain || '')).match(/(?:https?:)?\\/\\/images\\.freecycle\\.org\\/posts\\/images\\/[^\\s"'<>)]+/gi) || [];
+  for (const raw of fc) {
+    const u = normalizeUrl(raw, postUrl);
+    if (u) return u;
+  }
+
+  // 2. Any real <img> (src, data-src, data-original), skipping pixels and logos
+  const tags = (html || '').match(/<img\\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const w = (tag.match(/\\bwidth=["']?(\\d+)/i) || [])[1];
+    const h = (tag.match(/\\bheight=["']?(\\d+)/i) || [])[1];
+    if ((w && +w <= 5) || (h && +h <= 5)) continue;
+    for (const attr of ['src', 'data-src', 'data-original']) {
+      const m = tag.match(new RegExp('\\\\b' + attr + '=["\\']([^"\\']+)["\\']', 'i'));
+      if (!m) continue;
+      const u = normalizeUrl(m[1], postUrl);
+      if (!u) continue;
+      if (/logo|static\\.t-f-n\\.org/i.test(u)) continue;
+      if (/images\\.freecycle\\.org\\/user\\//i.test(u)) continue;
+      if (/(?:^|\\/)(?:logo|spacer|pixel|blank|badge|icon|avatar)[^\\/]*$/i.test(u.split('?')[0])) continue;
+      return u;
+    }
+  }
+  return '';
+}
+
+function parsePageImage(pageHtml, base) {
+  const slide =
+    pageHtml.match(/<img[^>]+class=["'][^"']*orbit-slide-image[^"']*["'][^>]+src=["']([^"']+)["']/i) ||
+    pageHtml.match(/<img[^>]+src=["']([^"']+)["'][^>]+class=["'][^"']*orbit-slide-image[^"']*["']/i);
+  if (slide) { const u = normalizeUrl(slide[1], base); if (u) return u; }
+
+  const fc = pageHtml.match(/(?:https?:)?\\/\\/images\\.freecycle\\.org\\/posts\\/images\\/\\d+[^\\s"'<>)]*/i);
+  if (fc) { const u = normalizeUrl(fc[0], base); if (u) return u; }
+
+  const og =
+    pageHtml.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+    pageHtml.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  if (og && !/logo|icon|avatar/i.test(og[1])) { const u = normalizeUrl(og[1], base); if (u) return u; }
+
+  return '';
+}
+
+function fillMissingImages(posts) {
+  const todo = posts.filter(p => !p.image && /freecycle\\.org\\/(?:.*\\/)?posts\\/\\d+/i.test(p.url));
+  if (!todo.length) return;
+
+  const cache = CacheService.getScriptCache();
+  const keyOf = p => 'img_' + p.url.match(/posts\\/(\\d+)/i)[1];
+  const cached = cache.getAll(todo.map(keyOf));
+
+  const toFetch = [];
+  todo.forEach(p => {
+    const c = cached[keyOf(p)];
+    if (c !== undefined) p.image = (c === '-') ? '' : c;
+    else toFetch.push(p);
+  });
+  if (!toFetch.length) return;
+
+  let resps;
+  try {
+    resps = UrlFetchApp.fetchAll(toFetch.map(p => ({
+      url: p.url,
+      muteHttpExceptions: true,
+      headers: { 'User-Agent': 'Mozilla/5.0' }
+    })));
+  } catch (err) {
+    return;
+  }
+
+  const toCache = {};
+  toFetch.forEach((p, i) => {
+    const r = resps[i];
+    if (r && r.getResponseCode() === 200) {
+      p.image = parsePageImage(r.getContentText() || '', p.url);
+      toCache[keyOf(p)] = p.image || '-';
+    }
+  });
+  try { cache.putAll(toCache, 21600); } catch (err) {}
+}`;
+
+    function getDemoPosts() {
+      const now = Date.now();
+      const mins = (m) => new Date(now - m * 60 * 1000).toISOString();
+
+      return [
+        {
+          id: "demo-1",
+          type: "OFFER",
+          title: "Two-seater mid-century fabric sofa (grey)",
+          area: "Highbury & Islington",
+          timestamp: mins(12),
+          snippet: "Clean, smoke-free home. Cushions freshly washed, minor wear on one armrest. Will need two people and a small van to collect from ground floor.",
+          url: "https://www.freecycle.org/",
+          image: ""
+        },
+        {
+          id: "demo-2",
+          type: "OFFER",
+          title: "Box of 24 white metro ceramic wall tiles (leftover)",
+          area: "Stoke Newington",
+          timestamp: mins(38),
+          snippet: "Unopened box of glossy 10x20cm white bevelled tiles left over from kitchen splashback project. Ready on front porch for easy pickup.",
+          url: "https://www.freecycle.org/",
+          image: ""
+        },
+        {
+          id: "demo-3",
+          type: "OFFER",
+          title: "25L unopened multipurpose peat-free compost & terracotta pots",
+          area: "Camden Town",
+          timestamp: mins(260),
+          snippet: "Moving flats and downsizing balcony garden. Includes 1 full bag of compost, 4 medium terracotta pots, and a watering can.",
+          url: "https://www.freecycle.org/",
+          image: ""
+        }
+      ];
+    }
+
+    const STORAGE_KEYS = {
+      URL: "freecycle_widget_script_url",
+      INTERVAL: "freecycle_widget_refresh_mins_v2",
+      STARRED: "freecycle_widget_starred_ids",
+      THEME: "freecycle_widget_theme"
+    };
+
+    const state = {
+      posts: [],
+      filter: "ALL",
+      search: "",
+      scriptUrl: localStorage.getItem(STORAGE_KEYS.URL) ?? "",
+      refreshMins: parseInt(localStorage.getItem(STORAGE_KEYS.INTERVAL) || "5", 10),
+      starredIds: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.STARRED) || "[]")),
+      dismissedIds: new Set(JSON.parse(localStorage.getItem("freecycle_widget_dismissed") || "[]")),
+      theme: localStorage.getItem(STORAGE_KEYS.THEME) ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+      lastUpdated: new Date(),
+      status: "DEMO",
+      timerId: null
+    };
+
+    const els = {
+      statusBadge: document.getElementById("statusBadge"),
+      statusText: document.getElementById("statusText"),
+      lastUpdated: document.getElementById("lastUpdated"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      themeBtn: document.getElementById("themeBtn"),
+      themeIcon: document.getElementById("themeIcon"),
+      settingsBtn: document.getElementById("settingsBtn"),
+      searchInput: document.getElementById("searchInput"),
+      clearSearchBtn: document.getElementById("clearSearchBtn"),
+      countAll: document.getElementById("countAll"),
+      countStarred: document.getElementById("countStarred"),
+      feedSummary: document.getElementById("feedSummary"),
+      feedContainer: document.getElementById("feedContainer"),
+      settingsModal: document.getElementById("settingsModal"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+      scriptUrlInput: document.getElementById("scriptUrlInput"),
+      intervalSelect: document.getElementById("intervalSelect"),
+      saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+      revertDemoBtn: document.getElementById("revertDemoBtn"),
+      copyScriptBtn: document.getElementById("copyScriptBtn"),
+      appsScriptCode: document.getElementById("appsScriptCode"),
+      toast: document.getElementById("toast")
+    };
+
+    function imgFail(el) {
+      if (!el.dataset.retry) {
+        el.dataset.retry = "1";
+        const base = el.src;
+        setTimeout(() => { el.src = base + (base.includes("?") ? "&" : "?") + "r=" + Date.now(); }, 1500);
+        return;
+      }
+      const box = document.createElement("div");
+      box.className = "post-thumb-missing";
+      box.textContent = "Photo unavailable";
+      box.title = el.src;
+      el.replaceWith(box);
+    }
+
+    function postKey(p) {
+      const m = String(p.url || "").match(/posts\/(\d+)/);
+      return m ? "p" + m[1] : "id" + p.id;
+    }
+    function isDismissed(p) { return state.dismissedIds.has(postKey(p)); }
+    function saveDismissed() {
+      try { localStorage.setItem("freecycle_widget_dismissed", JSON.stringify([...state.dismissedIds].slice(-500))); } catch (e) {}
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        els.toast.classList.remove("show");
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeUrl(url) {
+      try {
+        const parsed = new URL(String(url || ""), window.location.origin);
+        return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : "https://www.freecycle.org/";
+      } catch {
+        return "https://www.freecycle.org/";
+      }
+    }
+
+    function formatTimeAgo(isoString) {
+      const ts = Date.parse(isoString);
+      if (Number.isNaN(ts)) return "";
+      const diffMins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      if (diffMins < 1) return "Just now";
+      if (diffMins < 60) return `${diffMins}m ago`;
+      const diffHrs = Math.floor(diffMins / 60);
+      if (diffHrs < 24) return `${diffHrs}h ago`;
+      const diffDays = Math.floor(diffHrs / 24);
+      return `${diffDays}d ago`;
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+      els.themeIcon.innerHTML = state.theme === "dark"
+        ? `<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>`
+        : `<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`;
+    }
+
+    function updateStatusBadge() {
+      els.statusBadge.classList.remove("live", "error");
+      if (state.status === "LIVE") {
+        els.statusBadge.classList.add("live");
+        els.statusText.textContent = "Live Feed";
+      } else if (state.status === "ERROR") {
+        els.statusBadge.classList.add("error");
+        els.statusText.textContent = "Feed Error";
+      } else {
+        els.statusText.textContent = "Demo Mode";
+      }
+      els.lastUpdated.textContent = `Updated ${formatTimeAgo(state.lastUpdated.toISOString()) || "just now"}`;
+    }
+
+    function getFilteredPosts() {
+      const q = state.search.trim().toLowerCase();
+      return state.posts.filter((post) => {
+        if (isDismissed(post)) return false;
+        if (state.filter === "STARRED" && !state.starredIds.has(post.id)) {
+          return false;
+        }
+        if (!q) return true;
+        const hay = `${post.title || ""} ${post.area || ""} ${post.snippet || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderFeed() {
+      const filtered = getFilteredPosts();
+      const visibleTotal = state.posts.filter((p) => !isDismissed(p)).length;
+      const hiddenTotal = state.posts.length - visibleTotal;
+      const starredCount = state.posts.filter((p) => !isDismissed(p) && state.starredIds.has(p.id)).length;
+
+      els.countAll.textContent = String(visibleTotal);
+      els.countStarred.textContent = String(starredCount);
+      const restoreBtn = document.getElementById("restoreBtn"); restoreBtn.style.display = hiddenTotal ? "" : "none"; document.getElementById("hiddenCount").textContent = String(hiddenTotal);
+      els.feedSummary.textContent = `Showing ${filtered.length} of ${visibleTotal} ${visibleTotal === 1 ? "post" : "posts"}`;
+
+      if (!filtered.length) {
+        els.feedContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>No matching offers</h3>
+            <p>${state.filter === "STARRED"
+              ? "You haven't saved any offers yet, or none match your search."
+              : "Try clearing your search filter or refreshing the feed."}</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.feedContainer.innerHTML = filtered.map((post) => {
+        const isStarred = state.starredIds.has(post.id);
+        const safeUrl = sanitizeUrl(post.url);
+        const safeImg = post.image && /^https?:\/\//i.test(post.image) ? escapeHtml(post.image) : "";
+        const imgHtml = safeImg
+          ? `<img class="post-thumb" src="${safeImg}" alt="${escapeHtml(post.title)}" referrerpolicy="no-referrer" onerror="imgFail(this)" />`
+          : "";
+
+        return `
+          <article class="post-card" data-id="${escapeHtml(post.id)}">
+            <div class="card-content-row">
+              <div class="card-text-col">
+                <div class="card-meta-top">
+                  <div class="badge-area-group">
+                    <span class="type-badge OFFER">${escapeHtml(post.type || "OFFER")}</span>
+                    <span class="area-tag" title="${escapeHtml(post.area || "London")}">${escapeHtml(post.area || "London")}</span>
+                  </div>
+                  <span class="meta-right"><span class="time-ago">${escapeHtml(formatTimeAgo(post.timestamp))}</span><button type="button" class="dismiss-btn" data-action="dismiss" data-id="${escapeHtml(post.id)}" title="Not interested - hide this post" aria-label="Hide this post">&times;</button></span>
+                </div>
+                <h2 class="post-title">${escapeHtml(post.title)}</h2>
+                ${post.snippet ? `<p class="post-snippet">${escapeHtml(post.snippet)}</p>` : ""}
+              </div>
+              ${imgHtml}
+            </div>
+            <div class="card-actions">
+              <button type="button" class="star-btn ${isStarred ? "starred" : ""}" data-action="star" data-id="${escapeHtml(post.id)}" aria-pressed="${isStarred}">
+                <span>${isStarred ? "★ Saved" : "☆ Save"}</span>
+              </button>
+              <a class="open-link-btn" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">
+                <span>View Post</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleStar(id) {
+      if (state.starredIds.has(id)) {
+        state.starredIds.delete(id);
+        showToast("Removed from saved");
+      } else {
+        state.starredIds.add(id);
+        showToast("Saved offer");
+      }
+      localStorage.setItem(STORAGE_KEYS.STARRED, JSON.stringify([...state.starredIds]));
+      renderFeed();
+    }
+
+    async function fetchFeed({ showSpinner = true } = {}) {
+      if (showSpinner) els.refreshBtn.classList.add("spinning");
+
+      try {
+        if (!state.scriptUrl) {
+          state.posts = getDemoPosts();
+          state.status = "DEMO";
+          state.lastUpdated = new Date();
+          updateStatusBadge();
+          renderFeed();
+          return;
+        }
+
+        const res = await fetch(state.scriptUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawPosts = Array.isArray(data?.posts) ? data.posts : [];
+
+        state.posts = rawPosts.map((item, idx) => ({
+          id: String(item.id || `live-${idx}`),
+          type: "OFFER",
+          title: String(item.title || "Untitled Offer"),
+          area: String(item.area || "London"),
+          timestamp: item.timestamp || new Date().toISOString(),
+          snippet: String(item.snippet || ""),
+          url: sanitizeUrl(item.url),
+          image: typeof item.image === "string" ? item.image.trim().replace(/^\/\//, "https://").replace(/^http:\/\//i, "https://") : ""
+        }));
+
+        state.status = "LIVE";
+        state.lastUpdated = new Date();
+        updateStatusBadge();
+        renderFeed();
+      } catch (err) {
+        console.error("Feed fetch error:", err);
+        if (!state.posts.length) {
+          state.posts = getDemoPosts();
+        }
+        state.status = "ERROR";
+        updateStatusBadge();
+        renderFeed();
+        showToast("Could not load live feed");
+      } finally {
+        if (showSpinner) {
+          setTimeout(() => els.refreshBtn.classList.remove("spinning"), 300);
+        }
+      }
+    }
+
+    function scheduleAutoRefresh() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      if (state.refreshMins > 0) {
+        state.timerId = setInterval(() => {
+          fetchFeed({ showSpinner: false });
+        }, state.refreshMins * 60 * 1000);
+      }
+    }
+
+    function openModal() {
+      els.scriptUrlInput.value = state.scriptUrl;
+      els.intervalSelect.value = String(state.refreshMins);
+      els.appsScriptCode.textContent = APPS_SCRIPT_TEMPLATE;
+      els.settingsModal.classList.add("open");
+    }
+
+    function closeModal() {
+      els.settingsModal.classList.remove("open");
+    }
+
+    els.refreshBtn.addEventListener("click", () => fetchFeed({ showSpinner: true }));
+
+    els.themeBtn.addEventListener("click", () => {
+      applyTheme(state.theme === "dark" ? "light" : "dark");
+    });
+
+    els.settingsBtn.addEventListener("click", openModal);
+    els.closeModalBtn.addEventListener("click", closeModal);
+    els.settingsModal.addEventListener("click", (e) => {
+      if (e.target === els.settingsModal) closeModal();
+    });
+
+    els.searchInput.addEventListener("input", (e) => {
+      state.search = e.target.value || "";
+      els.clearSearchBtn.classList.toggle("visible", state.search.length > 0);
+      renderFeed();
+    });
+
+    els.clearSearchBtn.addEventListener("click", () => {
+      state.search = "";
+      els.searchInput.value = "";
+      els.clearSearchBtn.classList.remove("visible");
+      renderFeed();
+      els.searchInput.focus();
+    });
+
+    document.querySelectorAll(".pill-btn[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill-btn[data-filter]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        renderFeed();
+      });
+    });
+
+    els.feedContainer.addEventListener("click", (e) => {
+      const dBtn = e.target.closest('[data-action="dismiss"]');
+      if (dBtn) {
+        const dp = state.posts.find((x) => x.id === dBtn.dataset.id);
+        if (dp) { state.dismissedIds.add(postKey(dp)); saveDismissed(); renderFeed(); showToast("Hidden"); }
+        return;
+      }
+      const starBtn = e.target.closest('[data-action="star"]');
+      if (starBtn) {
+        toggleStar(starBtn.dataset.id);
+      }
+    });
+
+    els.saveSettingsBtn.addEventListener("click", () => {
+      const url = els.scriptUrlInput.value.trim();
+      const mins = parseInt(els.intervalSelect.value, 10);
+      state.scriptUrl = url;
+      state.refreshMins = Number.isNaN(mins) ? 5 : mins;
+      localStorage.setItem(STORAGE_KEYS.URL, state.scriptUrl);
+      localStorage.setItem(STORAGE_KEYS.INTERVAL, String(state.refreshMins));
+      scheduleAutoRefresh();
+      closeModal();
+      fetchFeed({ showSpinner: true });
+      showToast("Settings saved");
+    });
+
+    els.revertDemoBtn.addEventListener("click", () => {
+      state.scriptUrl = "";
+      els.scriptUrlInput.value = "";
+      localStorage.setItem(STORAGE_KEYS.URL, "");
+      closeModal();
+      fetchFeed({ showSpinner: true });
+      showToast("Switched to Demo Mode");
+    });
+
+    els.copyScriptBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE);
+        showToast("Google Apps Script copied");
+      } catch {
+        showToast("Copy failed—select code manually");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && els.settingsModal.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    document.getElementById("restoreBtn").addEventListener("click", () => {
+      state.dismissedIds.clear(); saveDismissed(); renderFeed(); showToast("Restored hidden posts");
+    });
+
+    if (!state.scriptUrl) { setTimeout(openModal, 300); }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && state.scriptUrl) fetchFeed({ showSpinner: false }); });
+    if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
+
+    applyTheme(state.theme);
+    updateStatusBadge();
+    scheduleAutoRefresh();
+    fetchFeed({ showSpinner: false });
+  </script>
+</body>
+</html>
