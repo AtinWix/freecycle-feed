@@ -835,6 +835,14 @@
     }
     .setup-box { display: none !important; }
     .app-shell { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    /* phone: photo takes the right half of the card, title + description the left half */
+    @media (max-width: 700px) {
+      .card-content-row { flex-direction: row !important; align-items: stretch !important; gap: 10px !important; }
+      .card-text-col { flex: 1 1 50% !important; width: 50%; min-width: 0; }
+      .post-thumb, .post-thumb-missing { flex: 0 0 50% !important; width: 50% !important; height: auto !important; min-height: 150px; align-self: stretch; aspect-ratio: auto !important; object-fit: cover; }
+      .post-title { font-size: 1rem; }
+    }
+
   </style>
 </head>
 <body>
