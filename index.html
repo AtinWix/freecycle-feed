@@ -994,7 +994,7 @@
         <div class="form-group">
           <label class="form-label" for="replyMsgInput">Quick reply message</label>
           <textarea id="replyMsgInput" class="text-input" rows="4" placeholder="Copied to your clipboard when you tap the envelope button"></textarea>
-          <span class="form-help">Saved on this device only. Tap &#9993; on a post: this message is copied and the post opens, so you tap Reply and paste.</span>
+          <span class="form-help">Saved on this device only. Tap a post's photo: this message is copied and the post opens, so you tap Reply and paste.</span>
         </div>
 
         <div class="btn-row">
@@ -1315,13 +1315,24 @@ function fillMissingImages(posts) {
         const ok = document.execCommand("copy"); ta.remove(); return ok;
       } catch (e) { return false; }
     }
-    function replyToPost(post) {
-      const msg = (localStorage.getItem("freecycle_widget_reply_msg") || "").trim();
-      if (!msg) { showToast("Add your reply message in Setup first"); openModal(); return; }
-      copyText(msg).then((ok) => {
-        showToast(ok ? "Reply copied - tap Reply and paste" : "Could not copy - open Setup to copy it");
-        window.open(sanitizeUrl(post.url), "_blank", "noopener");
-      });
+
+    function getReplyMessage() { return (localStorage.getItem("freecycle_widget_reply_msg") || "").trim(); }
+    function legacyCopy(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy"); ta.remove(); return ok;
+      } catch (e) { return false; }
+    }
+    function copyReplyMessage() {
+      const msg = getReplyMessage();
+      if (!msg) return;
+      let ok = legacyCopy(msg);
+      if (ok) { showToast("Reply copied - paste it in Reply"); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => showToast("Reply copied - paste it in Reply"), () => showToast("Could not copy the reply"));
+      } else { showToast("Could not copy the reply"); }
     }
 
     function showToast(message) {
@@ -1433,7 +1444,6 @@ function fillMissingImages(posts) {
         return `
           <article class="post-card" data-id="${escapeHtml(post.id)}">
             <a class="card-photo" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open post: ${escapeHtml(post.title)}">${imgHtml}</a>
-            <button type="button" class="card-reply" data-action="reply" data-id="${escapeHtml(post.id)}" aria-label="Message the poster: copy my reply and open the post" title="Copy my reply and open the post">&#9993;</button>
             <button type="button" class="card-text-hide" data-action="dismiss" data-id="${escapeHtml(post.id)}" aria-label="Hide this post: ${escapeHtml(post.title)}">
               <span class="hide-x" aria-hidden="true">&times;</span>
               <span class="card-meta-line">
@@ -1571,12 +1581,7 @@ function fillMissingImages(posts) {
     });
 
     els.feedContainer.addEventListener("click", (e) => {
-      const rBtn = e.target.closest('[data-action="reply"]');
-      if (rBtn) {
-        const rp = state.posts.find((x) => x.id === rBtn.dataset.id);
-        if (rp) replyToPost(rp);
-        return;
-      }
+      if (e.target.closest(".card-photo")) { copyReplyMessage(); return; }
       const dBtn = e.target.closest('[data-action="dismiss"]');
       if (dBtn) {
         const dp = state.posts.find((x) => x.id === dBtn.dataset.id);
