@@ -863,6 +863,11 @@
     .card-text-hide:active .hide-x { background: var(--accent-red); border-color: var(--accent-red); color: #fff; }
     .card-actions, .dismiss-btn { display: none !important; }
 
+    .post-card { position: relative; }
+    .card-reply { position: absolute; left: calc(46% - 60px); bottom: 8px; z-index: 3; width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fff; background: var(--accent-green); color: #fff; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0 0 3px 0; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); -webkit-tap-highlight-color: transparent; }
+    .card-reply:active { filter: brightness(0.85); transform: scale(0.96); }
+    textarea.text-input { resize: vertical; min-height: 90px; font-family: inherit; }
+
   </style>
 </head>
 <body>
@@ -984,6 +989,12 @@
             <option value="30">Every 30 minutes</option>
             <option value="0">Manual refresh only</option>
           </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="replyMsgInput">Quick reply message</label>
+          <textarea id="replyMsgInput" class="text-input" rows="4" placeholder="Copied to your clipboard when you tap the envelope button"></textarea>
+          <span class="form-help">Saved on this device only. Tap &#9993; on a post: this message is copied and the post opens, so you tap Reply and paste.</span>
         </div>
 
         <div class="btn-row">
@@ -1289,6 +1300,30 @@ function fillMissingImages(posts) {
       try { localStorage.setItem("freecycle_widget_dismissed", JSON.stringify([...state.dismissedIds].slice(-500))); } catch (e) {}
     }
 
+    function copyText(text) {
+      const done = () => true;
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(done, () => legacyCopy(text));
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+    function legacyCopy(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy"); ta.remove(); return ok;
+      } catch (e) { return false; }
+    }
+    function replyToPost(post) {
+      const msg = (localStorage.getItem("freecycle_widget_reply_msg") || "").trim();
+      if (!msg) { showToast("Add your reply message in Setup first"); openModal(); return; }
+      copyText(msg).then((ok) => {
+        showToast(ok ? "Reply copied - tap Reply and paste" : "Could not copy - open Setup to copy it");
+        window.open(sanitizeUrl(post.url), "_blank", "noopener");
+      });
+    }
+
     function showToast(message) {
       els.toast.textContent = message;
       els.toast.classList.add("show");
@@ -1398,6 +1433,7 @@ function fillMissingImages(posts) {
         return `
           <article class="post-card" data-id="${escapeHtml(post.id)}">
             <a class="card-photo" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Open post: ${escapeHtml(post.title)}">${imgHtml}</a>
+            <button type="button" class="card-reply" data-action="reply" data-id="${escapeHtml(post.id)}" aria-label="Message the poster: copy my reply and open the post" title="Copy my reply and open the post">&#9993;</button>
             <button type="button" class="card-text-hide" data-action="dismiss" data-id="${escapeHtml(post.id)}" aria-label="Hide this post: ${escapeHtml(post.title)}">
               <span class="hide-x" aria-hidden="true">&times;</span>
               <span class="card-meta-line">
@@ -1490,6 +1526,7 @@ function fillMissingImages(posts) {
     function openModal() {
       els.scriptUrlInput.value = state.scriptUrl;
       els.intervalSelect.value = String(state.refreshMins);
+      document.getElementById("replyMsgInput").value = localStorage.getItem("freecycle_widget_reply_msg") || "";
       els.appsScriptCode.textContent = APPS_SCRIPT_TEMPLATE;
       els.settingsModal.classList.add("open");
     }
@@ -1534,6 +1571,12 @@ function fillMissingImages(posts) {
     });
 
     els.feedContainer.addEventListener("click", (e) => {
+      const rBtn = e.target.closest('[data-action="reply"]');
+      if (rBtn) {
+        const rp = state.posts.find((x) => x.id === rBtn.dataset.id);
+        if (rp) replyToPost(rp);
+        return;
+      }
       const dBtn = e.target.closest('[data-action="dismiss"]');
       if (dBtn) {
         const dp = state.posts.find((x) => x.id === dBtn.dataset.id);
@@ -1553,6 +1596,7 @@ function fillMissingImages(posts) {
       state.refreshMins = Number.isNaN(mins) ? 5 : mins;
       localStorage.setItem(STORAGE_KEYS.URL, state.scriptUrl);
       localStorage.setItem(STORAGE_KEYS.INTERVAL, String(state.refreshMins));
+      localStorage.setItem("freecycle_widget_reply_msg", document.getElementById("replyMsgInput").value);
       scheduleAutoRefresh();
       closeModal();
       fetchFeed({ showSpinner: true });
